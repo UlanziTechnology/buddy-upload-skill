@@ -6,10 +6,9 @@ from pathlib import Path
 import re
 import uuid
 from zipfile import ZipFile, ZIP_DEFLATED
-from PIL import Image
+from check_images import LIMIT, check_images
 
 LOCALES = ('zh_CN', 'en_US', 'de_DE', 'ja_JP', 'ko_KR', 'pt_PT', 'es_ES')
-LIMIT = 50 * 1024 * 1024
 
 
 def require(ok, reason):
@@ -44,30 +43,15 @@ def pack(source, output):
         mapping = raw.get(field)
         require(isinstance(mapping, dict) and set(mapping) == set(LOCALES), field + ' requires all seven locales')
         meta[field] = {k: text(mapping[k], length, f'{field}.{k}') for k in LOCALES}
-    paths = {}
-    def add(name, value, ratio=None):
-        require(isinstance(value, str) and value.strip(), name + ' requires a file path')
-        path = (source.parent / value).resolve()
-        require(path.is_file() and 0 < path.stat().st_size <= LIMIT, f'Missing, empty, or oversized file {path}')
-        if name == 'model.stp':
-            model = path.read_bytes().strip()
-            require(model.startswith(b'ISO-10303-21;') and model.endswith(b'END-ISO-10303-21;'), 'Invalid STEP header or footer')
-        else:
-            with Image.open(path) as image:
-                require(image.format == 'PNG', f'{path} must be a PNG')
-                if ratio:
-                    require(image.width * ratio[1] == image.height * ratio[0], f'{path} must have an aspect ratio of {ratio[0]}:{ratio[1]}')
-                image.load()
-        paths[name] = path
-    add(meta['icon'], raw.get('icon'))
-    add(meta['model'], raw.get('model'))
-    add(meta['coverUrl'], raw.get('coverUrl'), (2, 1))
-    banners = raw.get('banner')
-    require(isinstance(banners, list) and 1 <= len(banners) <= 3, 'Provide one to three banners')
-    for i, path in enumerate(banners, 1):
-        name = f'banner-{i}.png'
-        add(name, path, (3, 2))
-        meta['banner'].append(name)
+    paths = check_images(raw, source.parent)
+    meta['banner'] = [f'banner-{i+1}.png' for i in range(len(raw['banner']))]
+    name, value = meta['model'], raw.get('model')
+    require(isinstance(value, str) and value.strip(), name + ' requires a file path')
+    path = (source.parent / value).resolve()
+    require(path.is_file() and 0 < path.stat().st_size <= LIMIT, f'Missing, empty, or oversized file {path}')
+    model = path.read_bytes().strip()
+    require(model.startswith(b'ISO-10303-21;') and model.endswith(b'END-ISO-10303-21;'), 'Invalid STEP header or footer')
+    paths[name] = path
     encoded = json.dumps(meta, indent=2, ensure_ascii=False).encode('utf-8')
     require(len(encoded) <= 128 * 1024 and sum(p.stat().st_size for p in paths.values()) + len(encoded) <= 2 * LIMIT,
             'Metadata exceeds 128 KiB or uncompressed files exceed 100 MiB')
@@ -86,7 +70,7 @@ def pack(source, output):
             output.unlink()
             raise
     print(json.dumps(dict(zip=str(output.resolve()), version=version, uuid=identity or 'Assigned by UGC',
-                          images=len(banners), sha256=sha256(output.read_bytes()).hexdigest()), ensure_ascii=False))
+                          images=len(meta['banner']), sha256=sha256(output.read_bytes()).hexdigest()), ensure_ascii=False))
 
 
 if __name__ == '__main__':

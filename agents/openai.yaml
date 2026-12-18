@@ -1,4 +1,4 @@
 interface:
   display_name: "Ulanzi Buddy Asset Upload"
-  short_description: "Package Buddy assets and prefill the UGC submission form"
-  default_prompt: "Use $ugc-buddy-upload to prepare my Buddy asset ZIP and check the prefilled UGC form before submission."
+  short_description: "Create Buddy artwork, check images and prepare UGC ZIPs"
+  default_prompt: "Use $ugc-buddy-upload to create and check my Buddy cover and previews, prepare the ZIP and check the prefilled UGC form before submission."
