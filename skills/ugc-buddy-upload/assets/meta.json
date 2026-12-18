@@ -1,0 +1,40 @@
+{
+  "uuid": "",
+  "version": "1.0.0",
+  "icon": "icon.png",
+  "model": "model.stp",
+  "coverUrl": "cover.png",
+  "banner": [
+    "banner-1.png",
+    "banner-2.png"
+  ],
+  "author": "",
+  "updateNote": "",
+  "productName": {
+    "zh_CN": "",
+    "en_US": "",
+    "de_DE": "",
+    "ja_JP": "",
+    "ko_KR": "",
+    "pt_PT": "",
+    "es_ES": ""
+  },
+  "overview": {
+    "zh_CN": "",
+    "en_US": "",
+    "de_DE": "",
+    "ja_JP": "",
+    "ko_KR": "",
+    "pt_PT": "",
+    "es_ES": ""
+  },
+  "detailDesc": {
+    "zh_CN": "",
+    "en_US": "",
+    "de_DE": "",
+    "ja_JP": "",
+    "ko_KR": "",
+    "pt_PT": "",
+    "es_ES": ""
+  }
+}
